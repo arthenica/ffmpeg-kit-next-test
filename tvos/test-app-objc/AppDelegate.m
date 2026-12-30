@@ -254,12 +254,16 @@ typedef void (^PageSelectionHandler)(NSInteger index);
     [FFmpegKitConfig ignoreSignal:SIGXCPU];
     [FFmpegKitConfig setLogLevel:LevelAVLogInfo];
 
-    [self configureSplitNavigation];
+    // Before tvOS 13 there are no scenes, so the interface is set up here instead of in SceneDelegate
+    if (@available(tvOS 13.0, *)) {
+    } else {
+        [self configureInterface];
+    }
 
     return YES;
 }
 
-- (void)configureSplitNavigation {
+- (void)configureInterface {
     UIStoryboard *storyboard = [UIStoryboard storyboardWithName:@"Main" bundle:nil];
     NSArray<NSString *> *pageIdentifiers = @[
         @"CommandViewController",
@@ -370,5 +374,29 @@ typedef void (^PageSelectionHandler)(NSInteger index);
     // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
 }
 
+
+@end
+
+// Apps built with the tvOS 27 SDK must use the scene life cycle; UIKit stops them at launch otherwise.
+// Info.plist names this class as the scene delegate.
+API_AVAILABLE(tvos(13.0))
+@interface SceneDelegate : UIResponder <UIWindowSceneDelegate>
+
+@property (strong, nonatomic) UIWindow *window;
+
+@end
+
+@implementation SceneDelegate
+
+- (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)connectionOptions {
+    if (![scene isKindOfClass:[UIWindowScene class]]) {
+        return;
+    }
+
+    AppDelegate *appDelegate = (AppDelegate *)UIApplication.sharedApplication.delegate;
+    self.window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene];
+    appDelegate.window = self.window;
+    [appDelegate configureInterface];
+}
 
 @end

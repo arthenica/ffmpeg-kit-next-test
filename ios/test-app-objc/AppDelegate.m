@@ -65,6 +65,24 @@ void uncaughtExceptionHandler(NSException *exception) {
 
     NSSetUncaughtExceptionHandler(&uncaughtExceptionHandler);
 
+    NSString *resourceFolder = [[NSBundle mainBundle] resourcePath];
+    NSDictionary *fontNameMapping = @{@"MyFontName" : @"Doppio One"};
+
+    [FFmpegKitConfig setFontDirectoryList:[[NSArray alloc] initWithObjects:resourceFolder, @"/System/Library/Fonts", nil] with:fontNameMapping];
+
+    [FFmpegKitConfig ignoreSignal:SIGXCPU];
+    [FFmpegKitConfig setLogLevel:LevelAVLogInfo];
+
+    // Before iOS 13 there are no scenes, so the interface is set up here instead of in SceneDelegate
+    if (@available(iOS 13.0, *)) {
+    } else {
+        [self configureInterface];
+    }
+
+    return YES;
+}
+
+- (void)configureInterface {
     // UPDATE TAB BAR STYLE
     UITabBarController *tabBarController = (UITabBarController *)self.window.rootViewController;
     UITabBar *tabBar = tabBarController.tabBar;
@@ -118,16 +136,6 @@ void uncaughtExceptionHandler(NSException *exception) {
     UINavigationController *moreNavigationController = tabBarController.moreNavigationController;
     moreNavigationController.tabBarItem.image = nil;
     moreNavigationController.tabBarItem.selectedImage = nil;
-
-    NSString *resourceFolder = [[NSBundle mainBundle] resourcePath];
-    NSDictionary *fontNameMapping = @{@"MyFontName" : @"Doppio One"};
-
-    [FFmpegKitConfig setFontDirectoryList:[[NSArray alloc] initWithObjects:resourceFolder, @"/System/Library/Fonts", nil] with:fontNameMapping];
-
-    [FFmpegKitConfig ignoreSignal:SIGXCPU];
-    [FFmpegKitConfig setLogLevel:LevelAVLogInfo];
-    
-    return YES;
 }
 
 + (NSString*)getCACertificateBundlePath {
@@ -158,6 +166,29 @@ void uncaughtExceptionHandler(NSException *exception) {
 
 - (void)applicationWillTerminate:(UIApplication *)application {
     // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
+}
+
+@end
+
+// Apps built with the iOS 27 SDK must use the scene life cycle; UIKit stops them at launch otherwise.
+// Info.plist names this class as the scene delegate.
+API_AVAILABLE(ios(13.0))
+@interface SceneDelegate : UIResponder <UIWindowSceneDelegate>
+
+@property (strong, nonatomic) UIWindow *window;
+
+@end
+
+@implementation SceneDelegate
+
+- (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)connectionOptions {
+    if (![scene isKindOfClass:[UIWindowScene class]]) {
+        return;
+    }
+
+    AppDelegate *appDelegate = (AppDelegate *)UIApplication.sharedApplication.delegate;
+    appDelegate.window = self.window;
+    [appDelegate configureInterface];
 }
 
 @end
