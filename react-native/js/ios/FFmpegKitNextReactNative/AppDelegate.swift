@@ -28,8 +28,6 @@ import ReactAppDependencyProvider
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
-  var window: UIWindow?
-
   var reactNativeDelegate: ReactNativeDelegate?
   var reactNativeFactory: RCTReactNativeFactory?
 
@@ -44,15 +42,31 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     reactNativeDelegate = delegate
     reactNativeFactory = factory
 
-    window = UIWindow(frame: UIScreen.main.bounds)
+    return true
+  }
+}
+
+// Apps built with the iOS 27 SDK must use the scene life cycle; UIKit stops them at launch otherwise.
+// Info.plist names this class as the scene delegate.
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+  var window: UIWindow?
+
+  func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    guard let windowScene = scene as? UIWindowScene,
+          let factory = (UIApplication.shared.delegate as? AppDelegate)?.reactNativeFactory else {
+      return
+    }
+
+    window = UIWindow(windowScene: windowScene)
 
     factory.startReactNative(
       withModuleName: "FFmpegKitReactNative",
-      in: window,
-      launchOptions: launchOptions
+      in: window
     )
-
-    return true
   }
 }
 

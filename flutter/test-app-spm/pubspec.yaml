@@ -1,10 +1,11 @@
 name: ffmpeg_kit_flutter_test
 description: Demonstrates how to use the ffmpeg_kit_flutter plugin.
-version: 9.0.2
+version: 9.1.0
 publish_to: none
 
 environment:
-  sdk: ">=2.12.0 <4.0.0"
+  sdk: ">=3.11.0 <4.0.0"
+  flutter: ">=3.41.0"
 
 dependencies:
   flutter:
@@ -17,6 +18,7 @@ dependencies:
   fluttertoast: 9.1.0
   video_player: ^2.11.1
   flutter_background_service: ^5.1.0
+  web: ^1.1.0
 
 dev_dependencies:
   flutter_test:

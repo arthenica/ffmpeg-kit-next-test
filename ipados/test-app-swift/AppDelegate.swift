@@ -60,8 +60,22 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         NSSetUncaughtExceptionHandler(uncaughtExceptionHandler)
 
+        let resourceFolder = Bundle.main.resourcePath ?? ""
+        FFmpegKitConfig.setFontDirectoryList([resourceFolder, "/System/Library/Fonts"], with: ["MyFontName": "Doppio One"])
+        FFmpegKitConfig.ignore(.xcpu)
+        FFmpegKitConfig.setLogLevel(Int32(Level.avLogInfo.rawValue))
+
+        // Before iOS 13 there are no scenes, so the interface is set up here instead of in SceneDelegate
+        if #unavailable(iOS 13.0) {
+            configureInterface()
+        }
+
+        return true
+    }
+
+    fileprivate func configureInterface() {
         // BUILD THE iPad SPLIT VIEW (sidebar + detail) IN PLACE OF THE iOS TAB BAR
-        let window = UIWindow(frame: UIScreen.main.bounds)
+        let window = self.window ?? UIWindow(frame: UIScreen.main.bounds)
 
         let sidebarController = SidebarViewController(style: .plain)
         let masterNavigationController = UINavigationController(rootViewController: sidebarController)
@@ -75,12 +89,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         window.rootViewController = splitViewController
         window.makeKeyAndVisible()
         self.window = window
-
-        let resourceFolder = Bundle.main.resourcePath ?? ""
-        FFmpegKitConfig.setFontDirectoryList([resourceFolder, "/System/Library/Fonts"], with: ["MyFontName": "Doppio One"])
-        FFmpegKitConfig.ignore(.xcpu)
-        FFmpegKitConfig.setLogLevel(Int32(Level.avLogInfo.rawValue))
-        return true
     }
 
     func applicationWillResignActive(_ application: UIApplication) {}
@@ -90,3 +98,21 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func applicationWillTerminate(_ application: UIApplication) {}
 }
 
+// Apps built with the iOS 27 SDK must use the scene life cycle; UIKit stops them at launch otherwise.
+// Info.plist names this class as the scene delegate.
+@available(iOS 13.0, *)
+@objc(SceneDelegate)
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        guard let windowScene = scene as? UIWindowScene,
+              let appDelegate = UIApplication.shared.delegate as? AppDelegate else {
+            return
+        }
+
+        window = UIWindow(windowScene: windowScene)
+        appDelegate.window = window
+        appDelegate.configureInterface()
+    }
+}

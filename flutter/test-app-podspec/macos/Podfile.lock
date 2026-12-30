@@ -1,5 +1,5 @@
 PODS:
-  - ffmpeg_kit_next_flutter (9.0.2):
+  - ffmpeg_kit_next_flutter (9.1.0):
     - FlutterMacOS
   - FlutterMacOS (1.0.0)
   - video_player_avfoundation (0.0.1):
@@ -20,9 +20,9 @@ EXTERNAL SOURCES:
     :path: Flutter/ephemeral/.symlinks/plugins/video_player_avfoundation/darwin
 
 SPEC CHECKSUMS:
-  ffmpeg_kit_next_flutter: bf4fcec51faac9705b127bd9c2e184c53c736074
+  ffmpeg_kit_next_flutter: 675160d2261a44627792e6d3f12cb8c1a0491fa7
   FlutterMacOS: c232990155153907050900a2e175c7773903ba4e
-  video_player_avfoundation: 3453f792138786248960ca029747fcd9f318ef52
+  video_player_avfoundation: bc5f800d1e1c4f389bc5d51778a4f89dd1bf4a77
 
 PODFILE CHECKSUM: 346903ff94528e0253b8b453759efd482f5bb3a7
 
